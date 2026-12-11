@@ -223,6 +223,13 @@ export function LoanEmiCalculator({
   const extraVal = parsePositiveNumber(inputs.extraMonthlyPayment) ?? 0;
   const clampedExtra = Math.min(maxExtra, Math.max(0, extraVal));
 
+  const sliderStyle = (val: number, min: number, max: number) => {
+    const pct = max > min ? Math.min(100, Math.max(0, ((val - min) / (max - min)) * 100)) : 0;
+    return {
+      background: `linear-gradient(to right, var(--emi-accent) 0%, var(--emi-accent) ${pct}%, var(--emi-border) ${pct}%, var(--emi-border) 100%)`,
+    };
+  };
+
   return (
     <div className="emi-shell" data-theme={theme}>
       {/* Top Bar */}
@@ -315,6 +322,7 @@ export function LoanEmiCalculator({
               max={cfg.maxAmount}
               step={cfg.stepAmount}
               value={clampedAmount}
+              style={sliderStyle(clampedAmount, cfg.minAmount, cfg.maxAmount)}
               onChange={(e) => updateField('amount', e.target.value)}
             />
             <div className="emi-range-meta">
@@ -359,6 +367,7 @@ export function LoanEmiCalculator({
               max={RATE_MAX}
               step={0.1}
               value={clampedRate}
+              style={sliderStyle(clampedRate, RATE_MIN, RATE_MAX)}
               onChange={(e) => updateField('rate', e.target.value)}
             />
             <div className="emi-range-meta">
@@ -421,6 +430,7 @@ export function LoanEmiCalculator({
               max={maxTenureInUnit}
               step={1}
               value={clampedTenure}
+              style={sliderStyle(clampedTenure, 1, maxTenureInUnit)}
               onChange={(e) => updateField('tenure', e.target.value)}
             />
             <div className="emi-range-meta">
@@ -481,6 +491,7 @@ export function LoanEmiCalculator({
                   max={maxExtra}
                   step={cfg.defaultExtraStep}
                   value={clampedExtra}
+                  style={sliderStyle(clampedExtra, 0, maxExtra)}
                   onChange={(e) => updateField('extraMonthlyPayment', e.target.value)}
                 />
                 {validation.errors.extraMonthlyPayment && (

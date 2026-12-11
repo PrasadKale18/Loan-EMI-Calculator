@@ -17,8 +17,8 @@
   --emi-interest-soft: rgba(217, 119, 6, 0.12);
   --emi-danger: #dc2626;
   --emi-danger-soft: rgba(220, 38, 38, 0.08);
-  --emi-shadow: 0 20px 45px -18px rgba(15, 23, 42, 0.14), 0 4px 12px -4px rgba(15, 23, 42, 0.06);
-  --emi-radius: 20px;
+  --emi-shadow: 0 24px 60px -18px rgba(15, 23, 42, 0.14), 0 6px 20px -6px rgba(5, 150, 105, 0.08);
+  --emi-radius: 22px;
 }
 
 :host([theme='dark']),
@@ -415,6 +415,10 @@
 
 .emi-hero {
   text-align: left;
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, var(--emi-accent-soft) 0%, var(--emi-surface-elevated) 100%);
+  border: 1px solid rgba(5, 150, 105, 0.24);
 }
 
 .emi-hero-label {
@@ -511,10 +515,16 @@
 }
 
 .emi-stat-card {
-  padding: 12px;
+  padding: 12px 14px;
   border-radius: 12px;
   background: var(--emi-surface-elevated);
   border: 1px solid var(--emi-border);
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.emi-stat-card:hover {
+  transform: translateY(-1px);
+  border-color: var(--emi-border-strong);
 }
 
 .emi-stat-label {
