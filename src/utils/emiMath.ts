@@ -32,7 +32,7 @@ export const CURRENCY_CONFIGS: Record<CurrencyCode, CurrencyConfig> = {
     defaultAmount: 250_000,
     defaultExtraStep: 50,
     presets: [
-      { id: 'home', label: 'Home Loan', amount: 350_000, rate: 6.5, tenureYears: 30 },
+      { id: 'home', label: 'Home', amount: 350_000, rate: 6.5, tenureYears: 30 },
     ],
   },
   INR: {
@@ -45,7 +45,7 @@ export const CURRENCY_CONFIGS: Record<CurrencyCode, CurrencyConfig> = {
     defaultAmount: 2_500_000,
     defaultExtraStep: 1_000,
     presets: [
-      { id: 'home', label: 'Home Loan', amount: 5_000_000, rate: 8.5, tenureYears: 20 },
+      { id: 'home', label: 'Home', amount: 5_000_000, rate: 8.5, tenureYears: 20 },
     ],
   },
   EUR: {
@@ -58,7 +58,7 @@ export const CURRENCY_CONFIGS: Record<CurrencyCode, CurrencyConfig> = {
     defaultAmount: 200_000,
     defaultExtraStep: 50,
     presets: [
-      { id: 'home', label: 'Home Loan', amount: 280_000, rate: 3.9, tenureYears: 25 },
+      { id: 'home', label: 'Home', amount: 280_000, rate: 3.9, tenureYears: 25 },
     ],
   },
   GBP: {
@@ -71,7 +71,7 @@ export const CURRENCY_CONFIGS: Record<CurrencyCode, CurrencyConfig> = {
     defaultAmount: 220_000,
     defaultExtraStep: 50,
     presets: [
-      { id: 'home', label: 'Home Loan', amount: 300_000, rate: 4.8, tenureYears: 25 },
+      { id: 'home', label: 'Home', amount: 300_000, rate: 4.8, tenureYears: 25 },
     ],
   },
 };

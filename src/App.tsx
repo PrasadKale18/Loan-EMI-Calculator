@@ -3,7 +3,7 @@ export function App() {
     <main className="host-page">
       <header className="host-header">
         <h1 className="host-h1">
-          Home Loan <span className="host-h1-accent">EMI Calculator</span>
+          Loan <span className="host-h1-accent">EMI Calculator</span>
         </h1>
         <div className="host-title-bar" aria-hidden="true" />
       </header>
