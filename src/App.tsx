@@ -114,7 +114,7 @@ export function App() {
               className="host-btn"
               onClick={() => applyScenario('USD', 350000, 6.4, 30, 'light')}
             >
-              US Mortgage (Light)
+              US Home Loan (Light)
             </button>
             <button
               type="button"
@@ -126,9 +126,9 @@ export function App() {
             <button
               type="button"
               className="host-btn"
-              onClick={() => applyScenario('EUR', 32000, 0, 4, 'dark')}
+              onClick={() => applyScenario('EUR', 200000, 0, 15, 'dark')}
             >
-              0% Promo Auto (Dark)
+              0% Promo Home (Dark)
             </button>
             <button
               type="button"

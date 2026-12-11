@@ -32,10 +32,7 @@ export const CURRENCY_CONFIGS: Record<CurrencyCode, CurrencyConfig> = {
     defaultAmount: 250_000,
     defaultExtraStep: 50,
     presets: [
-      { id: 'home', label: 'Home', amount: 350_000, rate: 6.5, tenureYears: 30 },
-      { id: 'auto', label: 'Auto', amount: 32_000, rate: 5.9, tenureYears: 5 },
-      { id: 'personal', label: 'Personal', amount: 15_000, rate: 10.5, tenureYears: 3 },
-      { id: 'student', label: 'Education', amount: 45_000, rate: 5.2, tenureYears: 10 },
+      { id: 'home', label: 'Home Loan', amount: 350_000, rate: 6.5, tenureYears: 30 },
     ],
   },
   INR: {
@@ -48,10 +45,7 @@ export const CURRENCY_CONFIGS: Record<CurrencyCode, CurrencyConfig> = {
     defaultAmount: 2_500_000,
     defaultExtraStep: 1_000,
     presets: [
-      { id: 'home', label: 'Home', amount: 5_000_000, rate: 8.5, tenureYears: 20 },
-      { id: 'auto', label: 'Car', amount: 900_000, rate: 9.1, tenureYears: 5 },
-      { id: 'personal', label: 'Personal', amount: 400_000, rate: 12.2, tenureYears: 3 },
-      { id: 'student', label: 'Education', amount: 1_200_000, rate: 9.5, tenureYears: 8 },
+      { id: 'home', label: 'Home Loan', amount: 5_000_000, rate: 8.5, tenureYears: 20 },
     ],
   },
   EUR: {
@@ -64,10 +58,7 @@ export const CURRENCY_CONFIGS: Record<CurrencyCode, CurrencyConfig> = {
     defaultAmount: 200_000,
     defaultExtraStep: 50,
     presets: [
-      { id: 'home', label: 'Home', amount: 280_000, rate: 3.9, tenureYears: 25 },
-      { id: 'auto', label: 'Auto', amount: 28_000, rate: 4.8, tenureYears: 5 },
-      { id: 'personal', label: 'Personal', amount: 12_000, rate: 7.4, tenureYears: 3 },
-      { id: 'student', label: 'Education', amount: 30_000, rate: 3.5, tenureYears: 10 },
+      { id: 'home', label: 'Home Loan', amount: 280_000, rate: 3.9, tenureYears: 25 },
     ],
   },
   GBP: {
@@ -80,10 +71,7 @@ export const CURRENCY_CONFIGS: Record<CurrencyCode, CurrencyConfig> = {
     defaultAmount: 220_000,
     defaultExtraStep: 50,
     presets: [
-      { id: 'home', label: 'Mortgage', amount: 300_000, rate: 4.8, tenureYears: 25 },
-      { id: 'auto', label: 'Auto', amount: 24_000, rate: 6.2, tenureYears: 4 },
-      { id: 'personal', label: 'Personal', amount: 10_000, rate: 8.9, tenureYears: 3 },
-      { id: 'student', label: 'Education', amount: 35_000, rate: 5.5, tenureYears: 10 },
+      { id: 'home', label: 'Home Loan', amount: 300_000, rate: 4.8, tenureYears: 25 },
     ],
   },
 };
