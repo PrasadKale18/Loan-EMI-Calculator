@@ -75,19 +75,9 @@ export function App() {
   return (
     <main className="host-page">
       <header className="host-header">
-        <div>
-          <span className="host-kicker">Custom Element &lt;loan-emi-calculator&gt;</span>
-          <h1 className="host-h1">Portable Loan EMI Web Component</h1>
-          <p className="host-lead">
-            Built with React 19 inside an isolated Shadow DOM. Supports reactive HTML attributes,
-            live validation, a prepayment savings simulator, and exportable amortization schedules.
-          </p>
-        </div>
-        <div className="host-pill-row">
-          <span className="host-chip">Shadow DOM Encapsulated</span>
-          <span className="host-chip">Zero Chart Dependencies</span>
-          <span className="host-chip">CustomEvent: emi-change</span>
-        </div>
+        <h1 className="host-h1">
+          Home Loan <span className="host-h1-accent">EMI</span> Calculator
+        </h1>
       </header>
 
       {/* Actual standards-compliant Custom Element rendered in Shadow DOM */}
