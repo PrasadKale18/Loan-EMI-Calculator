@@ -31,9 +31,7 @@ export const CURRENCY_CONFIGS: Record<CurrencyCode, CurrencyConfig> = {
     stepAmount: 500,
     defaultAmount: 250_000,
     defaultExtraStep: 50,
-    presets: [
-      { id: 'home', label: 'Home', amount: 250_000, rate: 6.5, tenureYears: 20 },
-    ],
+    presets: [{ id: 'home', label: 'Home', amount: 250_000, rate: 6.5, tenureYears: 20 }],
   },
   INR: {
     code: 'INR',
@@ -44,9 +42,7 @@ export const CURRENCY_CONFIGS: Record<CurrencyCode, CurrencyConfig> = {
     stepAmount: 10_000,
     defaultAmount: 2_500_000,
     defaultExtraStep: 1_000,
-    presets: [
-      { id: 'home', label: 'Home', amount: 2_500_000, rate: 8.5, tenureYears: 20 },
-    ],
+    presets: [{ id: 'home', label: 'Home', amount: 2_500_000, rate: 8.5, tenureYears: 20 }],
   },
   EUR: {
     code: 'EUR',
@@ -57,9 +53,7 @@ export const CURRENCY_CONFIGS: Record<CurrencyCode, CurrencyConfig> = {
     stepAmount: 500,
     defaultAmount: 200_000,
     defaultExtraStep: 50,
-    presets: [
-      { id: 'home', label: 'Home', amount: 280_000, rate: 3.9, tenureYears: 25 },
-    ],
+    presets: [{ id: 'home', label: 'Home', amount: 200_000, rate: 3.9, tenureYears: 25 }],
   },
   GBP: {
     code: 'GBP',
@@ -70,16 +64,14 @@ export const CURRENCY_CONFIGS: Record<CurrencyCode, CurrencyConfig> = {
     stepAmount: 500,
     defaultAmount: 220_000,
     defaultExtraStep: 50,
-    presets: [
-      { id: 'home', label: 'Home', amount: 300_000, rate: 4.8, tenureYears: 25 },
-    ],
+    presets: [{ id: 'home', label: 'Home', amount: 220_000, rate: 4.8, tenureYears: 25 }],
   },
 };
 
 export const RATE_MIN = 0;
 export const RATE_MAX = 45;
 export const TENURE_MIN_MONTHS = 1;
-export const TENURE_MAX_MONTHS = 480; // 40 years
+export const TENURE_MAX_MONTHS = 480;
 
 export function formatCurrency(
   value: number,
@@ -111,12 +103,11 @@ export function toTenureMonths(value: number, unit: TenureUnit): number {
   return unit === 'years' ? Math.round(value * 12) : Math.round(value);
 }
 
-export function parsePositiveNumber(raw: string): number | null {
+export function parseNumber(raw: string): number | null {
   const trimmed = raw.trim();
   if (!trimmed) return null;
   const parsed = Number(trimmed);
-  if (!Number.isFinite(parsed)) return null;
-  return parsed;
+  return Number.isFinite(parsed) ? parsed : null;
 }
 
 export function validateLoanInputs(
@@ -126,8 +117,7 @@ export function validateLoanInputs(
   const cfg = CURRENCY_CONFIGS[currency];
   const errors: ValidationErrors = {};
 
-  // Validate loan amount
-  const amount = parsePositiveNumber(inputs.amount);
+  const amount = parseNumber(inputs.amount);
   if (inputs.amount.trim() === '') {
     errors.amount = 'Loan amount is required.';
   } else if (amount === null) {
@@ -138,8 +128,7 @@ export function validateLoanInputs(
     errors.amount = `Maximum loan amount is ${formatCurrency(cfg.maxAmount, currency)}.`;
   }
 
-  // Validate interest rate (0% is valid for interest-free financing)
-  const rate = parsePositiveNumber(inputs.rate);
+  const rate = parseNumber(inputs.rate);
   if (inputs.rate.trim() === '') {
     errors.rate = 'Annual interest rate is required.';
   } else if (rate === null) {
@@ -150,8 +139,7 @@ export function validateLoanInputs(
     errors.rate = `Interest rate cannot exceed ${RATE_MAX}%.`;
   }
 
-  // Validate tenure
-  const tenureRaw = parsePositiveNumber(inputs.tenure);
+  const tenureRaw = parseNumber(inputs.tenure);
   let tenureMonths: number | null = null;
   if (inputs.tenure.trim() === '') {
     errors.tenure = 'Loan tenure is required.';
@@ -175,7 +163,6 @@ export function validateLoanInputs(
     }
   }
 
-  // Validate optional extra monthly prepayment
   const extraRaw = inputs.extraMonthlyPayment.trim();
   if (extraRaw !== '') {
     const extra = Number(extraRaw);
@@ -209,10 +196,8 @@ function simulateSchedule(
     const openingBalance = balance;
     const interest = monthlyRate === 0 ? 0 : openingBalance * monthlyRate;
     const basePrincipal = Math.min(openingBalance, Math.max(0, monthlyEmi - interest));
-    const remainingAfterBase = Math.max(0, openingBalance - basePrincipal);
-    const extraPayment = Math.min(remainingAfterBase, extraMonthlyPayment);
-    const totalPrincipalPaid = basePrincipal + extraPayment;
-    const closingBalance = Math.max(0, openingBalance - totalPrincipalPaid);
+    const extraPayment = Math.min(Math.max(0, openingBalance - basePrincipal), extraMonthlyPayment);
+    const closingBalance = Math.max(0, openingBalance - basePrincipal - extraPayment);
 
     rows.push({
       month,
@@ -253,10 +238,6 @@ function buildYearlySummary(schedule: AmortizationRow[]): YearlySummaryRow[] {
   return Array.from(years.values());
 }
 
-/**
- * Calculates reducing-balance loan EMI, total interest, optional prepayment savings,
- * and full monthly + yearly amortization schedules.
- */
 export function calculateEmi(
   principal: number,
   annualRatePercent: number,
@@ -268,17 +249,15 @@ export function calculateEmi(
   const safeExtra = Math.max(0, extraMonthlyPayment);
   const monthlyRate = annualRatePercent / 12 / 100;
 
-  let monthlyEmi: number;
-  if (monthlyRate === 0) {
-    monthlyEmi = safePrincipal / safeMonths;
-  } else {
-    const factor = Math.pow(1 + monthlyRate, safeMonths);
-    monthlyEmi = (safePrincipal * monthlyRate * factor) / (factor - 1);
-  }
+  // Handle 0% interest separately to avoid 0/0 division
+  const monthlyEmi =
+    monthlyRate === 0
+      ? safePrincipal / safeMonths
+      : (safePrincipal * monthlyRate * Math.pow(1 + monthlyRate, safeMonths)) /
+        (Math.pow(1 + monthlyRate, safeMonths) - 1);
 
   const baseSchedule = simulateSchedule(safePrincipal, monthlyRate, monthlyEmi, safeMonths, 0);
   const baseTotalInterest = baseSchedule.reduce((sum, r) => sum + r.interest, 0);
-  const baseTotalPayment = safePrincipal + baseTotalInterest;
 
   const actualSchedule =
     safeExtra > 0
@@ -287,25 +266,19 @@ export function calculateEmi(
 
   const actualTotalInterest = actualSchedule.reduce((sum, r) => sum + r.interest, 0);
   const actualTotalPayment = safePrincipal + actualTotalInterest;
-  const interestSaved = Math.max(0, baseTotalInterest - actualTotalInterest);
-  const monthsSaved = Math.max(0, baseSchedule.length - actualSchedule.length);
-
-  const denominator = actualTotalPayment > 0 ? actualTotalPayment : 1;
-  const principalRatio = (safePrincipal / denominator) * 100;
-  const interestRatio = 100 - principalRatio;
+  const principalRatio = actualTotalPayment > 0 ? (safePrincipal / actualTotalPayment) * 100 : 100;
 
   return {
     monthlyEmi,
     baseTotalInterest,
-    baseTotalPayment,
     actualTotalInterest,
     actualTotalPayment,
-    interestSaved,
-    monthsSaved,
+    interestSaved: Math.max(0, baseTotalInterest - actualTotalInterest),
+    monthsSaved: Math.max(0, baseSchedule.length - actualSchedule.length),
     totalMonths: safeMonths,
     actualMonths: actualSchedule.length,
     principalRatio,
-    interestRatio,
+    interestRatio: 100 - principalRatio,
     schedule: actualSchedule,
     yearlySummary: buildYearlySummary(actualSchedule),
   };

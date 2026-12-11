@@ -18,17 +18,8 @@ function parseCurrencyAttr(value: string | null): CurrencyCode {
   return SUPPORTED_CURRENCIES.includes(upper) ? upper : 'USD';
 }
 
-function parseTenureUnitAttr(value: string | null): TenureUnit {
-  return value === 'months' ? 'months' : 'years';
-}
-
-function parseThemeAttr(value: string | null): ThemeMode {
-  return value === 'dark' ? 'dark' : 'light';
-}
-
 export class LoanEmiCalculatorElement extends HTMLElement {
   private root: Root | null = null;
-  private mountPoint: HTMLDivElement | null = null;
 
   static get observedAttributes() {
     return ['currency', 'amount', 'rate', 'tenure', 'tenure-unit', 'theme'];
@@ -42,9 +33,9 @@ export class LoanEmiCalculatorElement extends HTMLElement {
       styleEl.textContent = calculatorStyles;
       shadow.appendChild(styleEl);
 
-      this.mountPoint = document.createElement('div');
-      shadow.appendChild(this.mountPoint);
-      this.root = createRoot(this.mountPoint);
+      const container = document.createElement('div');
+      shadow.appendChild(container);
+      this.root = createRoot(container);
     }
 
     this.renderComponent();
@@ -55,10 +46,8 @@ export class LoanEmiCalculatorElement extends HTMLElement {
   }
 
   disconnectedCallback() {
-    if (this.root) {
-      this.root.unmount();
-      this.root = null;
-    }
+    this.root?.unmount();
+    this.root = null;
   }
 
   private handleEmiChange = (detail: EmiChangeDetail) => {
@@ -78,8 +67,9 @@ export class LoanEmiCalculatorElement extends HTMLElement {
     const defaultAmount = parseNumberAttr(this.getAttribute('amount'));
     const defaultRate = parseNumberAttr(this.getAttribute('rate')) ?? 6.5;
     const defaultTenure = parseNumberAttr(this.getAttribute('tenure')) ?? 20;
-    const defaultTenureUnit = parseTenureUnitAttr(this.getAttribute('tenure-unit'));
-    const theme = parseThemeAttr(this.getAttribute('theme'));
+    const defaultTenureUnit: TenureUnit =
+      this.getAttribute('tenure-unit') === 'months' ? 'months' : 'years';
+    const theme: ThemeMode = this.getAttribute('theme') === 'dark' ? 'dark' : 'light';
 
     this.root.render(
       <StrictMode>
@@ -97,15 +87,9 @@ export class LoanEmiCalculatorElement extends HTMLElement {
   }
 }
 
-export function registerLoanEmiCalculator(tagName = 'loan-emi-calculator') {
-  if (typeof window !== 'undefined' && 'customElements' in window) {
-    if (!customElements.get(tagName)) {
-      customElements.define(tagName, LoanEmiCalculatorElement);
-    }
-  }
+if (typeof window !== 'undefined' && !customElements.get('loan-emi-calculator')) {
+  customElements.define('loan-emi-calculator', LoanEmiCalculatorElement);
 }
-
-registerLoanEmiCalculator();
 
 export { LoanEmiCalculator };
 export type { CurrencyCode, EmiChangeDetail, TenureUnit, ThemeMode };

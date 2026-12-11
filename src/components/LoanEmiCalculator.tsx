@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import type {
   CurrencyCode,
   EmiChangeDetail,
@@ -13,7 +13,7 @@ import {
   TENURE_MAX_MONTHS,
   calculateEmi,
   formatCurrency,
-  parsePositiveNumber,
+  parseNumber,
   validateLoanInputs,
 } from '../utils/emiMath';
 import { DonutChart } from './DonutChart';
@@ -26,8 +26,6 @@ export interface LoanEmiCalculatorProps {
   defaultTenure?: number;
   defaultTenureUnit?: TenureUnit;
   theme?: ThemeMode;
-  allowThemeToggle?: boolean;
-  allowCurrencySwitch?: boolean;
   onEmiChange?: (detail: EmiChangeDetail) => void;
 }
 
@@ -38,17 +36,15 @@ export function LoanEmiCalculator({
   defaultTenure = 20,
   defaultTenureUnit = 'years',
   theme: propTheme = 'light',
-  allowThemeToggle = true,
-  allowCurrencySwitch = true,
   onEmiChange,
 }: LoanEmiCalculatorProps) {
   const uid = useId();
+  const isMounted = useRef(false);
   const [currency, setCurrency] = useState<CurrencyCode>(propCurrency);
   const [theme, setTheme] = useState<ThemeMode>(propTheme);
 
-  const initialCfg = CURRENCY_CONFIGS[propCurrency];
   const [inputs, setInputs] = useState<LoanInputs>(() => ({
-    amount: String(defaultAmount ?? initialCfg.defaultAmount),
+    amount: String(defaultAmount ?? CURRENCY_CONFIGS[propCurrency].defaultAmount),
     rate: String(defaultRate),
     tenure: String(defaultTenure),
     tenureUnit: defaultTenureUnit,
@@ -60,38 +56,23 @@ export function LoanEmiCalculator({
   const [copied, setCopied] = useState(false);
   const [activePreset, setActivePreset] = useState<string | null>('home');
 
-  // Sync external Web Component attributes / React props when they change
+  // Re-sync internal state only when host attributes/props change after initial mount
   useEffect(() => {
+    if (!isMounted.current) {
+      isMounted.current = true;
+      return;
+    }
+
     setCurrency(propCurrency);
-    if (defaultAmount === undefined) {
-      setInputs((prev) => ({
-        ...prev,
-        amount: String(CURRENCY_CONFIGS[propCurrency].defaultAmount),
-      }));
-    }
-  }, [propCurrency, defaultAmount]);
-
-  useEffect(() => {
     setTheme(propTheme);
-  }, [propTheme]);
-
-  useEffect(() => {
-    if (defaultAmount !== undefined) {
-      setInputs((prev) => ({ ...prev, amount: String(defaultAmount) }));
-    }
-  }, [defaultAmount]);
-
-  useEffect(() => {
-    setInputs((prev) => ({ ...prev, rate: String(defaultRate) }));
-  }, [defaultRate]);
-
-  useEffect(() => {
     setInputs((prev) => ({
       ...prev,
+      amount: String(defaultAmount ?? CURRENCY_CONFIGS[propCurrency].defaultAmount),
+      rate: String(defaultRate),
       tenure: String(defaultTenure),
       tenureUnit: defaultTenureUnit,
     }));
-  }, [defaultTenure, defaultTenureUnit]);
+  }, [propCurrency, propTheme, defaultAmount, defaultRate, defaultTenure, defaultTenureUnit]);
 
   const cfg = CURRENCY_CONFIGS[currency];
 
@@ -102,9 +83,9 @@ export function LoanEmiCalculator({
 
   const calculation = useMemo(() => {
     if (!validation.valid || validation.tenureMonths === null) return null;
-    const amount = parsePositiveNumber(inputs.amount)!;
-    const rate = parsePositiveNumber(inputs.rate)!;
-    const extra = parsePositiveNumber(inputs.extraMonthlyPayment) ?? 0;
+    const amount = parseNumber(inputs.amount)!;
+    const rate = parseNumber(inputs.rate)!;
+    const extra = parseNumber(inputs.extraMonthlyPayment) ?? 0;
     return calculateEmi(amount, rate, validation.tenureMonths, extra);
   }, [inputs, validation]);
 
@@ -113,10 +94,10 @@ export function LoanEmiCalculator({
     onEmiChange({
       valid: validation.valid,
       currency,
-      amount: parsePositiveNumber(inputs.amount),
-      rate: parsePositiveNumber(inputs.rate),
+      amount: parseNumber(inputs.amount),
+      rate: parseNumber(inputs.rate),
       tenureMonths: validation.tenureMonths,
-      extraMonthlyPayment: parsePositiveNumber(inputs.extraMonthlyPayment) ?? 0,
+      extraMonthlyPayment: parseNumber(inputs.extraMonthlyPayment) ?? 0,
       result: calculation,
       errors: validation.errors,
     });
@@ -129,7 +110,7 @@ export function LoanEmiCalculator({
 
   const handleTenureUnitChange = (nextUnit: TenureUnit) => {
     if (nextUnit === inputs.tenureUnit) return;
-    const current = parsePositiveNumber(inputs.tenure);
+    const current = parseNumber(inputs.tenure);
     let converted = inputs.tenure;
 
     if (current !== null && current > 0) {
@@ -196,8 +177,8 @@ export function LoanEmiCalculator({
 
   const handleCopySummary = async () => {
     if (!calculation) return;
-    const amountNum = parsePositiveNumber(inputs.amount) ?? 0;
-    const rateNum = parsePositiveNumber(inputs.rate) ?? 0;
+    const amountNum = parseNumber(inputs.amount) ?? 0;
+    const rateNum = parseNumber(inputs.rate) ?? 0;
     const summary = [
       `Loan Summary (${currency})`,
       `Principal: ${formatCurrency(amountNum, currency)}`,
@@ -213,22 +194,22 @@ export function LoanEmiCalculator({
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1800);
     } catch {
-      // Clipboard API may be unavailable in restricted contexts; fail silently
+      // Clipboard may be blocked in non-HTTPS or sandboxed frames
     }
   };
 
-  const amountVal = parsePositiveNumber(inputs.amount) ?? cfg.minAmount;
+  const amountVal = parseNumber(inputs.amount) ?? cfg.minAmount;
   const clampedAmount = Math.min(cfg.maxAmount, Math.max(cfg.minAmount, amountVal));
 
-  const rateVal = parsePositiveNumber(inputs.rate) ?? 0;
+  const rateVal = parseNumber(inputs.rate) ?? 0;
   const clampedRate = Math.min(RATE_MAX, Math.max(RATE_MIN, rateVal));
 
   const maxTenureInUnit = inputs.tenureUnit === 'years' ? TENURE_MAX_MONTHS / 12 : TENURE_MAX_MONTHS;
-  const tenureVal = parsePositiveNumber(inputs.tenure) ?? 1;
+  const tenureVal = parseNumber(inputs.tenure) ?? 1;
   const clampedTenure = Math.min(maxTenureInUnit, Math.max(1, tenureVal));
 
   const maxExtra = Math.max(cfg.defaultExtraStep, Math.round(clampedAmount * 0.25));
-  const extraVal = parsePositiveNumber(inputs.extraMonthlyPayment) ?? 0;
+  const extraVal = parseNumber(inputs.extraMonthlyPayment) ?? 0;
   const clampedExtra = Math.min(maxExtra, Math.max(0, extraVal));
 
   const sliderStyle = (val: number, min: number, max: number) => {
@@ -240,7 +221,6 @@ export function LoanEmiCalculator({
 
   return (
     <div className="emi-shell" data-theme={theme}>
-      {/* Top Bar */}
       <header className="emi-topbar">
         <div className="emi-brand">
           <div className="emi-brand-mark" aria-hidden="true">
@@ -268,38 +248,31 @@ export function LoanEmiCalculator({
             ))}
           </div>
 
-          {allowCurrencySwitch && (
-            <select
-              aria-label="Currency"
-              className="emi-select"
-              value={currency}
-              onChange={(e) => handleCurrencyChange(e.target.value as CurrencyCode)}
-            >
-              <option value="USD">USD ($)</option>
-              <option value="INR">INR (₹)</option>
-              <option value="EUR">EUR (€)</option>
-              <option value="GBP">GBP (£)</option>
-            </select>
-          )}
+          <select
+            aria-label="Currency"
+            className="emi-select"
+            value={currency}
+            onChange={(e) => handleCurrencyChange(e.target.value as CurrencyCode)}
+          >
+            <option value="USD">USD ($)</option>
+            <option value="INR">INR (₹)</option>
+            <option value="EUR">EUR (€)</option>
+            <option value="GBP">GBP (£)</option>
+          </select>
 
-          {allowThemeToggle && (
-            <button
-              type="button"
-              className="emi-pill-btn"
-              aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`}
-              onClick={() => setTheme((prev) => (prev === 'light' ? 'dark' : 'light'))}
-            >
-              {theme === 'light' ? 'Dark' : 'Light'}
-            </button>
-          )}
+          <button
+            type="button"
+            className="emi-pill-btn"
+            aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`}
+            onClick={() => setTheme((prev) => (prev === 'light' ? 'dark' : 'light'))}
+          >
+            {theme === 'light' ? 'Dark' : 'Light'}
+          </button>
         </div>
       </header>
 
-      {/* Main Split Grid */}
       <div className="emi-grid">
-        {/* Left: Controls & Validation */}
         <div className="emi-inputs-col">
-          {/* Loan Amount */}
           <div className={`emi-field ${validation.errors.amount ? 'has-error' : ''}`}>
             <div className="emi-field-header">
               <label className="emi-label" htmlFor={`${uid}-amount`}>
@@ -344,7 +317,6 @@ export function LoanEmiCalculator({
             )}
           </div>
 
-          {/* Annual Interest Rate */}
           <div className={`emi-field ${validation.errors.rate ? 'has-error' : ''}`}>
             <div className="emi-field-header">
               <label className="emi-label" htmlFor={`${uid}-rate`}>
@@ -389,7 +361,6 @@ export function LoanEmiCalculator({
             )}
           </div>
 
-          {/* Loan Tenure */}
           <div className={`emi-field ${validation.errors.tenure ? 'has-error' : ''}`}>
             <div className="emi-field-header">
               <label className="emi-label" htmlFor={`${uid}-tenure`}>
@@ -454,7 +425,6 @@ export function LoanEmiCalculator({
             )}
           </div>
 
-          {/* Prepayment Accelerator */}
           <div className={`emi-prepay-card ${validation.errors.extraMonthlyPayment ? 'has-error' : ''}`}>
             <button
               type="button"
@@ -524,7 +494,6 @@ export function LoanEmiCalculator({
           </div>
         </div>
 
-        {/* Right: Output Summary & Donut Breakdown */}
         <div className="emi-results-col" aria-live="polite">
           {calculation ? (
             <>
@@ -552,7 +521,7 @@ export function LoanEmiCalculator({
                       Principal ({calculation.principalRatio.toFixed(1)}%)
                     </span>
                     <span className="emi-legend-val">
-                      {formatCurrency(parsePositiveNumber(inputs.amount) ?? 0, currency)}
+                      {formatCurrency(parseNumber(inputs.amount) ?? 0, currency)}
                     </span>
                   </div>
                   <div className="emi-legend-item">
@@ -583,7 +552,7 @@ export function LoanEmiCalculator({
                 <div className="emi-stat-card">
                   <div className="emi-stat-label">Principal Amount</div>
                   <div className="emi-stat-value">
-                    {formatCurrency(parsePositiveNumber(inputs.amount) ?? 0, currency)}
+                    {formatCurrency(parseNumber(inputs.amount) ?? 0, currency)}
                   </div>
                 </div>
                 <div className="emi-stat-card">
@@ -619,7 +588,6 @@ export function LoanEmiCalculator({
         </div>
       </div>
 
-      {/* Expandable Amortization Schedule */}
       {calculation && showSchedule && <ScheduleView result={calculation} currency={currency} />}
     </div>
   );

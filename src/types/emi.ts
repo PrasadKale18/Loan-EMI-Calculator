@@ -38,7 +38,6 @@ export interface YearlySummaryRow {
 export interface EmiCalculationResult {
   monthlyEmi: number;
   baseTotalInterest: number;
-  baseTotalPayment: number;
   actualTotalInterest: number;
   actualTotalPayment: number;
   interestSaved: number;
