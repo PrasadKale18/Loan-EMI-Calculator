@@ -32,7 +32,7 @@ export const CURRENCY_CONFIGS: Record<CurrencyCode, CurrencyConfig> = {
     defaultAmount: 250_000,
     defaultExtraStep: 50,
     presets: [
-      { id: 'home', label: 'Home', amount: 350_000, rate: 6.5, tenureYears: 30 },
+      { id: 'home', label: 'Home', amount: 250_000, rate: 6.5, tenureYears: 20 },
     ],
   },
   INR: {
@@ -45,7 +45,7 @@ export const CURRENCY_CONFIGS: Record<CurrencyCode, CurrencyConfig> = {
     defaultAmount: 2_500_000,
     defaultExtraStep: 1_000,
     presets: [
-      { id: 'home', label: 'Home', amount: 5_000_000, rate: 8.5, tenureYears: 20 },
+      { id: 'home', label: 'Home', amount: 2_500_000, rate: 8.5, tenureYears: 20 },
     ],
   },
   EUR: {

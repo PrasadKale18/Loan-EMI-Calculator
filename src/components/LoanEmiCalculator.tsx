@@ -58,7 +58,7 @@ export function LoanEmiCalculator({
   const [showPrepayment, setShowPrepayment] = useState(false);
   const [showSchedule, setShowSchedule] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [activePreset, setActivePreset] = useState<string | null>(null);
+  const [activePreset, setActivePreset] = useState<string | null>('home');
 
   // Sync external Web Component attributes / React props when they change
   useEffect(() => {
@@ -166,17 +166,25 @@ export function LoanEmiCalculator({
   };
 
   const handleCurrencyChange = (nextCurrency: CurrencyCode) => {
+    const nextCfg = CURRENCY_CONFIGS[nextCurrency];
+    const homePreset = nextCfg.presets[0];
     setCurrency(nextCurrency);
-    setActivePreset(null);
+    setActivePreset('home');
     setInputs((prev) => ({
       ...prev,
-      amount: String(CURRENCY_CONFIGS[nextCurrency].defaultAmount),
+      amount: String(homePreset ? homePreset.amount : nextCfg.defaultAmount),
+      rate: String(homePreset ? homePreset.rate : defaultRate),
+      tenure: homePreset
+        ? prev.tenureUnit === 'years'
+          ? String(homePreset.tenureYears)
+          : String(homePreset.tenureYears * 12)
+        : prev.tenure,
       extraMonthlyPayment: '0',
     }));
   };
 
   const handleReset = () => {
-    setActivePreset(null);
+    setActivePreset('home');
     setInputs({
       amount: String(defaultAmount ?? cfg.defaultAmount),
       rate: String(defaultRate),
